@@ -5,13 +5,15 @@ package il.ac.tau.cs.software1.polynomial;
  */
 public class Polynomial {
 
-	// TODO (Question 1): add the field(s) that represent the polynomial. Use arrays only.
+	private double[] coefficients;
+	private int degree;
 
 	/*
 	 * Creates the zero polynomial: p(x) = 0 for every x.
 	 */
 	public Polynomial() {
-		// TODO (Question 1): implement
+		coefficients = new double[1];
+		degree = 0;
 	}
 
 	/*
@@ -22,7 +24,11 @@ public class Polynomial {
 	 * @post: later changes to the given array do not change this polynomial
 	 */
 	public Polynomial(double[] coefficients) {
-		// TODO (Question 1): implement
+		this.coefficients = coefficients.clone();
+		degree = this.coefficients.length - 1;
+		while (degree > 0 && this.coefficients[degree] == 0.0) {
+			degree--;
+		}
 	}
 
 	/*
@@ -30,8 +36,7 @@ public class Polynomial {
 	 * The degree of the zero polynomial is 0.
 	 */
 	public int getDegree() {
-		// TODO (Question 1): implement
-		return 0;
+		return degree;
 	}
 
 	/*
@@ -41,8 +46,7 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public double getCoefficient(int n) {
-		// TODO (Question 1): implement
-		return 0.0;
+		return n > degree ? 0.0 : coefficients[n];
 	}
 
 	/*
@@ -52,7 +56,27 @@ public class Polynomial {
 	 * @pre: n >= 0
 	 */
 	public void setCoefficient(int n, double c) {
-		// TODO (Question 2): implement
+		if (c == 0.0) {
+			if (n > degree) {
+				return;
+			}
+			coefficients[n] = 0.0;
+			if (n == degree) {
+				while (degree > 0 && coefficients[degree] == 0.0) {
+					degree--;
+				}
+			}
+		} else if (n <= degree) {
+			coefficients[n] = c;
+		} else {
+			double[] expanded = new double[n + 1];
+			for (int i = 0; i <= degree; i++) {
+				expanded[i] = coefficients[i];
+			}
+			expanded[n] = c;
+			coefficients = expanded;
+			degree = n;
+		}
 	}
 
 	/*
@@ -61,8 +85,23 @@ public class Polynomial {
 	 * @post: this polynomial and the given polynomial are not changed
 	 */
 	public Polynomial adds(Polynomial polynomial) {
-		// TODO (Question 3): implement
-		return null;
+		int newDegree = Math.max(degree, polynomial.degree);
+		if (degree == polynomial.degree) {
+			while (newDegree > 0 && coefficients[newDegree] == -polynomial.coefficients[newDegree]) {
+				newDegree--;
+			}
+		}
+
+		double[] sum = new double[newDegree + 1];
+		int commonDegree = Math.min(degree, polynomial.degree);
+		for (int i = 0; i <= commonDegree && i <= newDegree; i++) {
+			sum[i] = coefficients[i] + polynomial.coefficients[i];
+		}
+		Polynomial longer = degree > polynomial.degree ? this : polynomial;
+		for (int i = commonDegree + 1; i <= newDegree; i++) {
+			sum[i] = longer.coefficients[i];
+		}
+		return new Polynomial(sum);
 	}
 
 	/*
@@ -71,16 +110,26 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial multiply(double a) {
-		// TODO (Question 3): implement
-		return null;
+		if (a == 0.0) {
+			return new Polynomial();
+		}
+
+		double[] product = new double[degree + 1];
+		for (int i = 0; i <= degree; i++) {
+			product[i] = coefficients[i] * a;
+		}
+		return new Polynomial(product);
 	}
 
 	/*
 	 * Returns the value of this polynomial for the given x.
 	 */
 	public double computePolynomial(double x) {
-		// TODO (Question 4): implement
-		return 0.0;
+		double sum = 0.0;
+		for (int i = 0; i <= degree; i++) {
+			sum += coefficients[i] * Math.pow(x, i);
+		}
+		return sum;
 	}
 
 	/*
@@ -91,8 +140,16 @@ public class Polynomial {
 	 * @post: this polynomial is not changed
 	 */
 	public Polynomial getFirstDerivation() {
-		// TODO (Question 5): implement
-		return null;
+		if (degree == 0) {
+			return new Polynomial();
+		}
+
+		int newDegree = degree - 1;
+		double[] derivative = new double[newDegree + 1];
+		for (int i = 0; i <= newDegree; i++) {
+			derivative[i] = coefficients[i + 1] * (i + 1);
+		}
+		return new Polynomial(derivative);
 	}
 
 	/*
@@ -101,7 +158,10 @@ public class Polynomial {
 	 * is 0, and the value of the second derivative at x is not 0.
 	 */
 	public boolean isExtrema(double x) {
-		// TODO (Question 6): implement
-		return false;
+		Polynomial p = this.getFirstDerivation();
+		if (p.computePolynomial(x) != 0.0) {
+			return false;
+		}
+		return p.getFirstDerivation().computePolynomial(x) != 0.0;
 	}
 }
